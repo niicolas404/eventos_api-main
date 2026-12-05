@@ -16,6 +16,7 @@ class EventoSerializer(serializers.ModelSerializer):
 
 
 class InscripcionSerializer(serializers.ModelSerializer):
+    usuario = serializers.SlugRelatedField(read_only=True, slug_field="username")
     evento = serializers.PrimaryKeyRelatedField(
         queryset=Evento.objects.filter(activo=True)
     )

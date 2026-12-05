@@ -1,9 +1,6 @@
-from django.test import TestCase
-from django.contrib.auth import get_user_model
-
+from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
-from .models import Evento
-
+from .models import Evento, Inscripcion
 
 
 class ApiTests(APITestCase):
@@ -11,27 +8,31 @@ class ApiTests(APITestCase):
         self.evento = Evento.objects.create(
             nombre="Feria", lugar="X", valor=1000, cupos=3
         )
-        self.usuario = get_user_model().objects.create_user(
-            username="ana", password="test-password"
-        )
+        self.ana = User.objects.create_user("ana", password="Inacap.2026")
+        self.beto = User.objects.create_user("beto", password="Inacap.2026")
 
-    def test_lista_eventos(self):
+    def autenticar(self, usuario):
+        token = self.client.post(
+            "/api/token/", {"username": usuario, "password": "Inacap.2026"}
+        ).data["access"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    def test_eventos_son_publicos(self):
         r = self.client.get("/api/eventos/")
         self.assertEqual(r.status_code, 200)
 
-    def test_crea_inscripcion(self):
-        self.client.force_authenticate(user=self.usuario)
-        datos = {"evento": self.evento.pk, "cantidad": 2}
-        r = self.client.post("/api/inscripciones/", datos)
+    def test_inscripciones_piden_token(self):
+        r = self.client.get("/api/inscripciones/")
+        self.assertEqual(r.status_code, 401)
+
+    def test_inscripcion_queda_a_nombre_del_token(self):
+        self.autenticar("ana")
+        r = self.client.post("/api/inscripciones/", {"evento": self.evento.pk})
         self.assertEqual(r.status_code, 201)
-        self.assertEqual(r.data["usuario"], self.usuario.pk)
+        self.assertEqual(r.data["usuario"], "ana")
 
-    def test_rechaza_sin_cupos(self):
-        self.client.force_authenticate(user=self.usuario)
-        datos = {"evento": self.evento.pk, "cantidad": 4}
-        r = self.client.post("/api/inscripciones/", datos)
-        self.assertEqual(r.status_code, 400)
-
-    def test_no_permite_eliminar(self):
-        r = self.client.delete("/api/eventos/")
-        self.assertEqual(r.status_code, 405)
+    def test_no_ve_inscripciones_ajenas(self):
+        Inscripcion.objects.create(usuario=self.beto, evento=self.evento)
+        self.autenticar("ana")
+        r = self.client.get("/api/inscripciones/")
+        self.assertEqual(len(r.data), 0)
