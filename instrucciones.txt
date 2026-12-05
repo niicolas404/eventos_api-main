@@ -1,0 +1,8 @@
+link para pedir un token por cmd:
+
+curl.exe -X POST "http://127.0.0.1:8000/api/token/" -H "Content-Type: application/json" -d "{\"username\":\"ana\",\"password\":\"Inacap.2026\"}"
+
+
+Link para registrar un evento desde cmd:
+
+curl.exe -i -X POST "http://127.0.0.1:8000/api/inscripciones/" -H "Authorization: Bearer ACCESS_DE_ANA" -H "Content-Type: application/json" -d "{\"evento\":3,\"cantidad\":2}"

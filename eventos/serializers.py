@@ -20,11 +20,11 @@ class InscripcionSerializer(serializers.ModelSerializer):
         queryset=Evento.objects.filter(activo=True)
     )
     evento_nombre = serializers.ReadOnlyField(source="evento.nombre")
-    correo = serializers.EmailField(write_only=True)
     
     class Meta:
         model = Inscripcion
         fields = ["id", "usuario", "evento", "evento_nombre", "cantidad", "creada"]
+        read_only_fields = ["usuario"]
     
     def validate_cantidad(self, valor):
         if valor < 1 or valor > 5:
