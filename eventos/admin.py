@@ -6,7 +6,7 @@ from .models import Evento, Inscripcion
 class InscripcionInline(admin.TabularInline):
     model = Inscripcion
     extra = 0
-    readonly_fields = ('nombre','correo','cantidad','creada')
+    readonly_fields = ('usuario','cantidad','creada')
 
 
 @admin.register(Evento)
@@ -24,6 +24,6 @@ class EventoAdmin(admin.ModelAdmin):
 
 @admin.register(Inscripcion)
 class InscripcionAdmin(admin.ModelAdmin):
-    list_display = ('nombre','correo','cantidad','evento','creada')
+    list_display = ('usuario','cantidad','evento','creada')
     list_filter = ('evento',)
-    search_fields = ('nombre','correo', 'evento__nombre')
+    search_fields = ('usuario__username','usuario__email', 'evento__nombre')
